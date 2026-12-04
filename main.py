@@ -81,7 +81,7 @@ def features(g, drift):
         sl7, slnz, sl14, ts, grow7, spike, up,
         fav, sess,
         math.log(g["days_since_release"]), math.log(g["visits"] + 1),
-        len(nz), math.log(l3 / max(1.0, need)), drift,
+        len(nz), math.log(max(l3, 1e-9) / max(1.0, need)), drift,
         math.log(first_nz + 1), len(nz), accel, young,
         slnz * fav * 10, slnz * min(sess, 30) / 30,
         math.log(l3 + 1) * young, ts * young,
@@ -115,7 +115,7 @@ def proj_ratio(g):
         if rr < 0:
             rr = 0.0
     need = 100000 - g["visits"]
-    return math.log(total / max(1.0, need))
+    return math.log(max(total, 1e-9) / max(1.0, need))
 
 
 def rank_average(values):
