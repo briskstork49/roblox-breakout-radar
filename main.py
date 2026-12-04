@@ -25,7 +25,7 @@ B_DIST = {
               16: 0.1, 17: 0.08, 18: 0.07},
     "none": {0: 0.95, 2: 0.05},
 }
-ENSEMBLE_W = 0.0  # v1: logistic ranking only
+ENSEMBLE_W = 0.2  # v2: 80% logistic rank + 20% structural-projection rank
 
 def log_slope(d):
     if len(d) < 2:
@@ -147,7 +147,7 @@ def choose_k(probs, kind):
     b_dist = B_DIST[kind]
     best_k, best_e = 0, b_dist.get(0, 0.0)
     cum = 0.0
-    for k in range(1, 11):
+    for k in range(1, min(10, len(probs)) + 1):
         cum += probs[k - 1] * W_RANK[k - 1]
         e = 0.0
         for b, pb in b_dist.items():
