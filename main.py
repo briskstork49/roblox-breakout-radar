@@ -8,6 +8,9 @@ Model: ridge logistic regression on 30 per-game features (level, robust growth
 slopes, spike/stability, quality signals, age, platform drift), fitted on the
 12 public practice snapshots. Picks are chosen by expected-score maximisation
 over the week-kind breakout-count prior (see B_DIST).
+
+Rebuilt in a sealed make.fun recording from final_fit.py + gen_main.py
+(v2.1: 80% logistic / 20% structural-projection ensemble, log(0) guards).
 """
 import json
 import math

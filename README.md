@@ -5,31 +5,36 @@
 
 Offline ranker for the make.fun bounty
 [Undervisited Radar: Rank the Next Roblox Breakout](https://make.fun/bounty/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4)
-($500 prize pool). Reads one Roblox game snapshot and writes a ranked shortlist
-of the under-25,000-visit games most likely to pass 100,000 visits within 30 days.
+($500 prize pool). It reads one snapshot of Roblox games and writes a ranked
+shortlist of the games under 25,000 total visits most likely to pass 100,000
+visits within the next 30 days.
 
 ## Run
 
 ```sh
-python3 main.py   # reads $MAKEFUN_INPUT_DIR/<id>.in, writes $MAKEFUN_OUTPUT_DIR/<id>.out
+python3 main.py   # $MAKEFUN_INPUT_DIR/<id>.in -> $MAKEFUN_OUTPUT_DIR/<id>.out
 ```
 
-Pure Python 3 standard library, no network, deterministic. ~0.07 s per snapshot
-(2 s cap), ~16 MB memory (1024 MB cap).
+Pure Python 3 standard library, no network, deterministic: the same snapshot
+always produces byte-identical output. About 0.03 s per snapshot (cap: 2 s),
+~13 MB memory (cap: 1024 MB).
 
-## Model
+## How it picks
 
-- **Ridge logistic regression** (30 features) fitted on the kit's 12 public
-  practice snapshots: recent level (last-3/last-7 day means), robust growth
-  slopes (OLS + Theil-Sen on log daily visits, nonzero days only), spike and
-  stability measures, favorites rate, session length, age, level-vs-required
-  daily visits, and the platform drift estimated from established games.
-- **Structural projection ensemble (20%)**: Theil-Sen growth capped at 20%/day
-  with decay, projecting 30 days of visits vs the 100k gap.
-- **List length by expected score**: week kind is inferred from platform drift
-  (viral / normal / quiet / no-breakout), and the number of picks maximises the
-  expected NDCG-style score under that kind's breakout-count prior — so
-  no-breakout weeks output an empty list instead of guessing.
+- **Ridge logistic regression, 30 features**, fitted on the kit's 12 public
+  practice snapshots: recent level (means of the last 3 / last 7 days), robust
+  growth slopes (OLS and Theil-Sen on log daily visits over nonzero days only),
+  spike and stability measures, favorites rate, session length, game age,
+  level versus the daily visits still needed to reach 100k, and the platform
+  drift estimated from the established (25k+) games in the same snapshot.
+- **Structural projection, 20% weight**: a Theil-Sen growth rate capped at
+  20% per day with decay, projecting 30 days of visits against the 100k gap.
+  The two signals are combined by rank average.
+- **How many to list**: the week kind is inferred from platform drift
+  (viral / normal / quiet / no-breakout), and the list length is chosen to
+  maximise the expected NDCG-style score under that kind's breakout-count
+  prior. Quiet/no-breakout weeks therefore output a short list or an empty
+  list instead of guessing.
 
 ## Practice results (official checker, bar 0.4)
 
@@ -43,9 +48,9 @@ Pure Python 3 standard library, no network, deterministic. ~0.07 s per snapshot
 | p05  | 0.553 | p12  | 1.000 |
 | p06  | 0.515 |      |       |
 
-12 of 13 public examples pass (92/100 dev points). Leave-one-snapshot-out
-cross-validation of the same configuration: mean score 0.699, 11/12 practice
-snapshots pass at bar 0.4.
+12 of the 13 public examples pass (92/100 dev points; only p01 misses the 0.4
+bar). Leave-one-snapshot-out cross-validation of the same configuration:
+mean score 0.699, 11/12 practice snapshots pass at bar 0.4.
 
 ## License
 
